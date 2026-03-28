@@ -1,0 +1,2 @@
+[console_scripts]
+nestflow = nestflow.cli:app

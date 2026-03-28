@@ -1,0 +1,3 @@
+#!/bin/bash
+JOB_ID=$((RANDOM % 90000 + 10000))
+echo "Submitted batch job $JOB_ID"

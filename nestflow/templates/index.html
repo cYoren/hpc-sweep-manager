@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>nestflow — Sweeps</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, monospace; background: #0d1117; color: #c9d1d9; padding: 2rem; }
+        h1 { margin-bottom: 1.5rem; color: #58a6ff; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 0.75rem 1rem; text-align: left; border-bottom: 1px solid #21262d; }
+        th { color: #8b949e; font-weight: 600; font-size: 0.85rem; text-transform: uppercase; }
+        tr:hover { background: #161b22; }
+        a { color: #58a6ff; text-decoration: none; }
+        a:hover { text-decoration: underline; }
+        .badge { display: inline-block; padding: 2px 8px; border-radius: 12px; font-size: 0.75rem; font-weight: 600; }
+        .badge-pending { background: #30363d; color: #8b949e; }
+        .badge-running { background: #1f3a5f; color: #58a6ff; }
+        .badge-done { background: #1a3a2a; color: #3fb950; }
+        .badge-failed { background: #3d1f1f; color: #f85149; }
+        .empty { text-align: center; padding: 3rem; color: #8b949e; }
+    </style>
+</head>
+<body>
+    <h1>nestflow</h1>
+    {% if sweep_data %}
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Metric</th>
+                <th>Runs</th>
+                <th>Status</th>
+                <th>Created</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in sweep_data %}
+            <tr>
+                <td><a href="/sweep/{{ item.sweep.id }}">{{ item.sweep.id }}</a></td>
+                <td><a href="/sweep/{{ item.sweep.id }}">{{ item.sweep.name }}</a></td>
+                <td>{{ item.sweep.metric_key }}</td>
+                <td>{{ item.total }}</td>
+                <td>
+                    {% if item.counts.done %}<span class="badge badge-done">{{ item.counts.done }} done</span>{% endif %}
+                    {% if item.counts.running %}<span class="badge badge-running">{{ item.counts.running }} running</span>{% endif %}
+                    {% if item.counts.pending %}<span class="badge badge-pending">{{ item.counts.pending }} pending</span>{% endif %}
+                    {% if item.counts.failed %}<span class="badge badge-failed">{{ item.counts.failed }} failed</span>{% endif %}
+                </td>
+                <td>{{ item.sweep.created_at[:10] }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="empty">No sweeps yet. Run <code>nestflow init</code> to create one.</div>
+    {% endif %}
+</body>
+</html>

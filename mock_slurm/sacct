@@ -1,0 +1,5 @@
+#!/bin/bash
+IFS=',' read -ra JOBS <<< "$2"
+for JOB in "${JOBS[@]}"; do
+    echo "${JOB}|COMPLETED"
+done

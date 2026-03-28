@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>nestflow — {{ sweep.name }}</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, monospace; background: #0d1117; color: #c9d1d9; padding: 2rem; }
+        h1, h2 { color: #58a6ff; margin-bottom: 1rem; }
+        h2 { font-size: 1.1rem; margin-top: 2rem; }
+        a { color: #58a6ff; text-decoration: none; }
+        a:hover { text-decoration: underline; }
+        .meta { color: #8b949e; margin-bottom: 1.5rem; font-size: 0.9rem; }
+        .meta span { margin-right: 1.5rem; }
+        .param-grid { display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
+        .param-card { background: #161b22; border: 1px solid #30363d; border-radius: 8px; padding: 0.75rem 1rem; }
+        .param-card .label { color: #8b949e; font-size: 0.8rem; text-transform: uppercase; margin-bottom: 0.25rem; }
+        .param-card .values { color: #c9d1d9; font-size: 0.9rem; }
+        table { width: 100%; border-collapse: collapse; margin-top: 0.5rem; }
+        th, td { padding: 0.6rem 0.75rem; text-align: left; border-bottom: 1px solid #21262d; font-size: 0.9rem; }
+        th { color: #8b949e; font-weight: 600; font-size: 0.8rem; text-transform: uppercase; }
+        tr:hover { background: #161b22; }
+        .badge { display: inline-block; padding: 2px 8px; border-radius: 12px; font-size: 0.75rem; font-weight: 600; }
+        .badge-pending { background: #30363d; color: #8b949e; }
+        .badge-running { background: #1f3a5f; color: #58a6ff; }
+        .badge-done { background: #1a3a2a; color: #3fb950; }
+        .badge-failed { background: #3d1f1f; color: #f85149; }
+        .chart-container { background: #161b22; border: 1px solid #30363d; border-radius: 8px; padding: 1rem; margin-top: 0.5rem; }
+        canvas { width: 100%; height: 300px; }
+        .back { display: inline-block; margin-bottom: 1rem; font-size: 0.9rem; }
+    </style>
+</head>
+<body>
+    <a class="back" href="/">← All sweeps</a>
+    <h1>{{ sweep.name }}</h1>
+    <div class="meta">
+        <span>ID: {{ sweep.id }}</span>
+        <span>Metric: <strong>{{ sweep.metric_key }}</strong></span>
+        <span>Created: {{ sweep.created_at[:10] }}</span>
+    </div>
+
+    <h2>Parameter Grid</h2>
+    <div class="param-grid">
+        {% for key, values in param_grid.items() %}
+        <div class="param-card">
+            <div class="label">{{ key }}</div>
+            <div class="values">{{ values | join(", ") }}</div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <h2>Results</h2>
+    <div class="chart-container">
+        <canvas id="results-chart"></canvas>
+    </div>
+
+    <h2>Runs</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Run</th>
+                <th>Job ID</th>
+                <th>Status</th>
+                {% for key in param_grid.keys() %}
+                <th>{{ key }}</th>
+                {% endfor %}
+                <th>{{ sweep.metric_key }}</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for run in runs %}
+            <tr>
+                <td>{{ run.id }}</td>
+                <td>{{ run.job_id or "—" }}</td>
+                <td><span class="badge badge-{{ run.status }}">{{ run.status }}</span></td>
+                {% for key in param_grid.keys() %}
+                <td>{{ run.params_dict.get(key, "") }}</td>
+                {% endfor %}
+                <td>{{ run.metric_value if run.metric_value is not none else "—" }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <script src="/static/chart.js"></script>
+    <script>renderChart({{ sweep.id }});</script>
+</body>
+</html>
