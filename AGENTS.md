@@ -10,7 +10,7 @@ pointers into them, not copies of them.
 
 | Doc | Status | Owns |
 |---|---|---|
-| `README.md` | current | Public entry point: what nestflow is and where each fact lives. It points at code owners and copies no commands, routes or versions. |
+| `README.md` | current | Public entry point: what nestflow is, install and quickstart, and where each fact lives. Quickstart commands must match `nestflow/cli.py`; it copies no routes or versions. |
 | `AGENTS.md` | current | This index and the write rules below. |
 | `pyproject.toml` | current | Package name, version, Python requirement, dependencies and the `nestflow` console script. The only owner of those facts; docs never restate them. |
 | `nestflow/cli.py` | code | CLI commands and options. The command list lives here only; run the CLI help instead of trusting a copied list. |
